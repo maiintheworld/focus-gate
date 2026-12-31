@@ -1,0 +1,35 @@
+<resources>
+    <string name="app_name">Khóa Tập Trung</string>
+    <string name="not_ready">Chưa cài đặt xong. Hãy kết nối điện thoại với máy tính và chạy lệnh device owner trong README.</string>
+    <string name="setup_title">Thỏa thuận của chúng ta</string>
+    <string name="agreement">Khi khóa đang bật:\n• Chỉ mở được các ứng dụng được chọn bên dưới. Ứng dụng khác bị ẩn, không bị xóa.\n• Play Store, trình duyệt và trò chơi bị ẩn, không thể cài ứng dụng mới.\n• Không thể khôi phục cài đặt gốc từ Cài đặt, dùng chế độ an toàn hoặc gỡ lỗi USB.\n• Không thể gỡ ứng dụng này, và ứng dụng luôn bật lại sau mỗi lần khởi động.\n\nỨng dụng này không đọc tin nhắn, không theo dõi vị trí và không gửi dữ liệu. Ứng dụng không có quyền truy cập internet.\n\nChỉ người giữ mã PIN mới mở khóa hoặc chấm dứt được. Khi đồng ý, tôi tự nguyện giao quyền kiểm soát đó cho đến khi họ chấm dứt.</string>
+    <string name="choose_apps">Ứng dụng được giữ lại (nhớ chọn ứng dụng ngân hàng)</string>
+    <string name="always_on">%1$s (luôn dùng được)</string>
+    <string name="i_agree">Đây là điện thoại của tôi. Tôi đã đọc và đồng ý.</string>
+    <string name="must_agree">Chủ điện thoại cần đánh dấu đồng ý trước.</string>
+    <string name="try_it">Dùng thử 15 phút</string>
+    <string name="pin_help">Để khóa chính thức, người được tin tưởng đặt mã PIN:</string>
+    <string name="new_pin">Mã PIN mới (6 đến 12 số)</string>
+    <string name="repeat_pin">Nhập lại mã PIN</string>
+    <string name="pin_rule">Mã PIN phải có từ 6 đến 12 số.</string>
+    <string name="pin_mismatch">Hai mã PIN không khớp.</string>
+    <string name="lock_now">Bật khóa</string>
+    <string name="remove">Gỡ quyền quản lý của ứng dụng</string>
+    <string name="remove_ask">Mọi thứ sẽ trở lại bình thường. Muốn dùng lại khóa phải khôi phục cài đặt gốc lần nữa. Tiếp tục?</string>
+    <string name="trial_on">Đang dùng thử</string>
+    <string name="locked_on">Khóa đang bật</string>
+    <string name="updating_on">Đang mở để cập nhật ứng dụng</string>
+    <string name="until">Đến %1$s</string>
+    <string name="allowed_list">Ứng dụng dùng được:%1$s</string>
+    <string name="agreed_on">Đồng ý lúc %1$s</string>
+    <string name="stop_trial">Dừng dùng thử</string>
+    <string name="relock">Khóa lại ngay</string>
+    <string name="update_apps">Mở để cập nhật, 30 phút (cần PIN)</string>
+    <string name="unlock">Mở khóa hoặc đổi ứng dụng (cần PIN)</string>
+    <string name="enter_pin">Nhập mã PIN</string>
+    <string name="wrong_pin">Sai mã PIN.</string>
+    <string name="pin_blocked">Sai mã PIN quá nhiều lần. Thử lại sau %1$s.</string>
+    <string name="end_help">Chấm dứt khóa và gỡ ứng dụng này. Cần mã PIN.</string>
+    <string name="ask_end">Chấm dứt thỏa thuận và gỡ ứng dụng</string>
+    <string name="end_ask">Thao tác này mở khóa mọi thứ và gỡ quyền quản lý của ứng dụng. Tiếp tục?</string>
+</resources>

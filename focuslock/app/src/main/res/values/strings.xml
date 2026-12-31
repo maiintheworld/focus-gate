@@ -1,0 +1,35 @@
+<resources>
+    <string name="app_name">Focus Lock</string>
+    <string name="not_ready">Setup is not finished. Connect the phone to a computer and run the device owner command from the README.</string>
+    <string name="setup_title">Our agreement</string>
+    <string name="agreement">While the lock is on:\n• Only the apps ticked below can be opened. Others are hidden, not deleted.\n• The Play Store, browsers and games are hidden, and new apps can\'t be installed.\n• Resetting from Settings, safe mode and USB debugging are blocked.\n• This app can\'t be uninstalled, and it stays on after every restart.\n\nThis app does not read messages, track location or send any data. It has no internet access.\n\nOnly the person who holds the PIN can unlock or end this. By agreeing, I am choosing to give up that control until they end it.</string>
+    <string name="choose_apps">Apps to keep (tick the bank app)</string>
+    <string name="always_on">%1$s (always available)</string>
+    <string name="i_agree">This is my phone. I have read this and I agree to it.</string>
+    <string name="must_agree">The phone\'s owner must tick the agreement first.</string>
+    <string name="try_it">Try it for 15 minutes</string>
+    <string name="pin_help">For the full lock, the trusted person chooses a PIN:</string>
+    <string name="new_pin">New PIN (6 to 12 digits)</string>
+    <string name="repeat_pin">Repeat the PIN</string>
+    <string name="pin_rule">The PIN must be 6 to 12 digits.</string>
+    <string name="pin_mismatch">The PINs don\'t match.</string>
+    <string name="lock_now">Turn on the lock</string>
+    <string name="remove">Remove this app\'s control</string>
+    <string name="remove_ask">Everything returns to normal. Using the lock again will need a new factory reset. Continue?</string>
+    <string name="trial_on">Trial is on</string>
+    <string name="locked_on">Lock is on</string>
+    <string name="updating_on">Open for app updates</string>
+    <string name="until">Until %1$s</string>
+    <string name="allowed_list">Available apps:%1$s</string>
+    <string name="agreed_on">Agreed on %1$s</string>
+    <string name="stop_trial">Stop the trial</string>
+    <string name="relock">Lock again now</string>
+    <string name="update_apps">Open for updates, 30 minutes (PIN)</string>
+    <string name="unlock">Unlock or change apps (PIN)</string>
+    <string name="enter_pin">Enter the PIN</string>
+    <string name="wrong_pin">Wrong PIN.</string>
+    <string name="pin_blocked">Too many wrong PINs. Try again after %1$s.</string>
+    <string name="end_help">Ends the lock and removes this app. Needs the PIN.</string>
+    <string name="ask_end">End the agreement and remove the app</string>
+    <string name="end_ask">This unlocks everything and removes the app\'s control. Continue?</string>
+</resources>

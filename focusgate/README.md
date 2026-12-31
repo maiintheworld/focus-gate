@@ -55,3 +55,9 @@ Giờ các app khác bị tạm dừng; chỉ app được chọn mới mở.
 ## Tự build
 `gradle testDebugUnitTest assembleDebug` khi đã cài Android SDK.
 File APK nằm ở `app/build/outputs/apk/debug/app-debug.apk`.
+
+## Khi con muốn mở một app bị chặn
+Màn hình "đang tạm dừng" của Android là của hệ điều hành, app này không thêm nút vào đó được.
+Thay vào đó, con mở **Cổng Tập Trung → "Xin mở một ứng dụng"** để gửi yêu cầu cho phụ huynh
+(cần đã bật phần theo dõi từ xa — xem ../focusgate-remote/SETUP.md). Phụ huynh duyệt trên trang web,
+app sẽ tự mở đúng số phút.

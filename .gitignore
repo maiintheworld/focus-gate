@@ -14,3 +14,7 @@ local.properties
 # Screenshots / scratch
 **/preview.png
 focusgate-remote/rules-test/firestore.rules
+
+# Preview / mockup images
+focusgate/son-screens-preview.png
+**/*preview*.png
