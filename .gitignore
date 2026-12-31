@@ -18,3 +18,6 @@ focusgate-remote/rules-test/firestore.rules
 # Preview / mockup images
 focusgate/son-screens-preview.png
 **/*preview*.png
+
+# Local source archive (redundant copy of the repo)
+focus-gate-source.zip
