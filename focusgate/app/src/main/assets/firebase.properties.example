@@ -1,0 +1,7 @@
+# Copy to firebase.properties (same folder) and fill from your Firebase project.
+# Firebase console > Project settings > General > Your apps (Android), or the web config.
+# Leaving this file out keeps the app fully offline (no cloud, gate still works).
+apiKey=YOUR_API_KEY
+applicationId=1:0000000000:android:abcdef
+projectId=your-project-id
+familyId=family-1

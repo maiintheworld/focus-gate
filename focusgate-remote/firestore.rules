@@ -1,0 +1,106 @@
+rules_version = '2';
+// Focus Gate – quy tắc truy cập. Mục tiêu: THIẾT BỊ (máy con) không bao giờ
+// tự duyệt yêu cầu hay tự thay đổi "desired". Chỉ PARENT (bạn) làm được.
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function uid() { return request.auth.uid; }
+    function signedIn() { return request.auth != null; }
+
+    function memberPath(fid) {
+      return /databases/$(db)/documents/families/$(fid)/members/$(uid());
+    }
+    function isParent(fid) {
+      return signedIn()
+        && exists(memberPath(fid))
+        && get(memberPath(fid)).data.role == 'parent';
+    }
+    function deviceDoc(fid, did) {
+      return get(/databases/$(db)/documents/families/$(fid)/devices/$(did));
+    }
+    function isDevice(fid, did) {
+      return signedIn() && deviceDoc(fid, did).data.deviceUid == uid();
+    }
+    // only these keys changed in an update
+    function onlyKeys(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+
+    match /families/{fid} {
+      // Create a family: you become its creator; you may then add yourself as the first parent.
+      allow get: if isParent(fid);
+      allow create: if signedIn() && request.resource.data.createdBy == uid();
+      allow update, delete: if isParent(fid);
+
+      match /members/{memberUid} {
+        allow read: if isParent(fid);
+        // Bootstrap: the family creator adds themselves as the first parent.
+        // After that, only an existing parent can add more parents.
+        allow create: if isParent(fid)
+          || (memberUid == uid()
+              && get(/databases/$(db)/documents/families/$(fid)).data.createdBy == uid()
+              && request.resource.data.role == 'parent');
+        allow update, delete: if isParent(fid);
+      }
+
+      // Parent push-notification tokens (for the Cloud Function to message the parent's iPhone).
+      match /push/{memberUid} {
+        allow read: if isParent(fid);
+        allow write: if isParent(fid) && memberUid == uid();
+      }
+
+      // A device (anonymous) announces itself with a short pairing code; the parent consumes it.
+      match /pairing/{code} {
+        allow create: if signedIn()
+          && request.resource.data.deviceUid == uid()
+          && request.resource.data.keys().hasOnly(['deviceUid', 'createdAt']);
+        allow read, delete: if isParent(fid);
+      }
+
+      match /devices/{did} {
+        // Parent pairs the device (writes deviceUid); device can read its own doc.
+        allow read: if isParent(fid) || isDevice(fid, did);
+        allow create, update, delete: if isParent(fid);
+
+        // Reported state: the device writes, the parent reads. Device cannot read 'desired' here.
+        match /reported/{doc} {
+          allow read: if isParent(fid) || isDevice(fid, did);
+          allow write: if isDevice(fid, did);
+        }
+        // Desired state (commands): the parent writes, the device only reads and obeys.
+        match /desired/{doc} {
+          allow read: if isParent(fid) || isDevice(fid, did);
+          allow write: if isParent(fid);
+        }
+        // Usage history: the device writes, the parent reads.
+        match /usage/{day} {
+          allow read: if isParent(fid);
+          allow write: if isDevice(fid, did);
+        }
+        // Requests: the device creates (pending); the parent decides; the device marks applied.
+        match /requests/{rid} {
+          allow read: if isParent(fid) || isDevice(fid, did);
+
+          allow create: if isDevice(fid, did)
+            && request.resource.data.state == 'pending'
+            && request.resource.data.keys().hasOnly(
+                 ['pkg', 'label', 'minutes', 'state', 'createdAt']);
+
+          // Parent decides: pending -> approved/denied only. This is the self-approval guard.
+          allow update: if isParent(fid)
+            && resource.data.state == 'pending'
+            && request.resource.data.state in ['approved', 'denied']
+            && onlyKeys(['state', 'decidedBy', 'decidedAt']);
+
+          // Device marks an already-approved request as applied; it can NOT change state.
+          allow update: if isDevice(fid, did)
+            && resource.data.state == 'approved'
+            && request.resource.data.state == 'approved'
+            && onlyKeys(['appliedAt']);
+
+          allow delete: if isParent(fid);
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+# Tooling / SDKs (not part of the project)
+android-sdk/
+# Build outputs
+**/build/
+**/.gradle/
+*.apk
+# Node
+**/node_modules/
+# Secrets / local config (keep the .example files)
+**/firebase.properties
+**/firebase-config.js
+local.properties
+.firebaserc
+# Screenshots / scratch
+**/preview.png
+focusgate-remote/rules-test/firestore.rules
