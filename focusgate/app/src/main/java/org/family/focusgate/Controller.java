@@ -235,17 +235,42 @@ final class Controller {
             }
         }
         suspend(new ArrayList<>(all), false);
-        prefs.edit().remove("blocked").commit();
+        // Also un-hide anything we had to hide (apps that cannot be suspended, e.g. Play Store).
+        Set<String> hidden = new HashSet<>(prefs.getStringSet("hidden", new HashSet<>()));
+        for (String pkg : hidden) {
+            try { dpm.setApplicationHidden(admin, pkg, false); }
+            catch (RuntimeException e) { Log.w(TAG, "unhide failed " + pkg, e); }
+        }
+        prefs.edit().remove("blocked").remove("hidden").commit();
     }
 
+    /**
+     * Blocks (on=true) or releases (on=false) the given apps. Preferred way is to
+     * suspend them (they stay visible, show a "paused" dialog). Some core system apps
+     * — notably the Play Store — cannot be suspended; for those we fall back to hiding
+     * the app so it is genuinely blocked. Hidden apps are tracked so they get un-hidden.
+     */
     private void suspend(List<String> pkgs, boolean on) {
         if (pkgs.isEmpty()) return;
+        String[] failed;
         try {
-            String[] failed = dpm.setPackagesSuspended(admin, pkgs.toArray(new String[0]), on);
-            if (failed.length > 0) Log.w(TAG, "could not change: " + Arrays.toString(failed));
+            failed = dpm.setPackagesSuspended(admin, pkgs.toArray(new String[0]), on);
         } catch (RuntimeException e) {
             Log.w(TAG, "suspend call failed", e);
+            failed = pkgs.toArray(new String[0]);
         }
+        if (failed == null || failed.length == 0) return;
+        Log.w(TAG, "cannot suspend, hiding instead: " + Arrays.toString(failed));
+        Set<String> hidden = new HashSet<>(prefs.getStringSet("hidden", new HashSet<>()));
+        for (String pkg : failed) {
+            try {
+                dpm.setApplicationHidden(admin, pkg, on);
+                if (on) hidden.add(pkg); else hidden.remove(pkg);
+            } catch (RuntimeException e) {
+                Log.w(TAG, "hide fallback failed " + pkg, e);
+            }
+        }
+        prefs.edit().putStringSet("hidden", hidden).commit();
     }
 
     // ---- the app lists ----
