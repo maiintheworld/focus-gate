@@ -348,7 +348,12 @@ final class Controller {
         PendingIntent pi = PendingIntent.getBroadcast(c, 0, new Intent(c, TickReceiver.class),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         am.cancel(pi);
-        long at = Gate.nextWake(passes(), openAllUntil(), System.currentTimeMillis());
-        if (at > 0) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+        long now = System.currentTimeMillis();
+        long at = Gate.nextWake(passes(), openAllUntil(), now);
+        // Always wake at least once an hour so the cloud keeps a fresh "last seen"
+        // timestamp; if it goes stale, the dashboard can warn the device is offline/wiped.
+        long heartbeat = now + Gate.HEARTBEAT_MS;
+        long when = (at <= 0) ? heartbeat : Math.min(at, heartbeat);
+        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, pi);
     }
 }

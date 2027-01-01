@@ -42,8 +42,22 @@ function render(state, api) {
   st.appendChild(r1);
   const r2 = el("div", "row");
   r2.appendChild(el("span", "muted", "Cập nhật"));
-  r2.appendChild(el("span", "muted", fmtAgo(state.device.updatedAt)));
+  const stale = Date.now() - state.device.updatedAt > 3 * 3600 * 1000; // > 3 giờ không báo
+  const ago = el("span", "muted", fmtAgo(state.device.updatedAt));
+  if (stale) { ago.style.color = "var(--warn)"; ago.style.fontWeight = "700"; }
+  r2.appendChild(ago);
   st.appendChild(r2);
+  if (stale) {
+    const w = el("div", null,
+      "⚠️ Máy con không gửi tín hiệu hơn " +
+      fmtAgo(state.device.updatedAt).replace(" trước", "") +
+      ". Máy con lẽ ra tự báo mỗi giờ — nếu im lặng lâu, có thể đang tắt, mất mạng, hết pin, " +
+      "hoặc đã bị xóa/khôi phục cài đặt gốc.");
+    w.style.cssText =
+      "margin-top:10px;padding:10px 12px;border-radius:10px;" +
+      "background:rgba(178,59,59,.12);color:var(--warn);font-size:14px;font-weight:600";
+    st.appendChild(w);
+  }
   if (state.device.battery != null) {
     const r3 = el("div", "row");
     r3.appendChild(el("span", "muted", "Pin"));

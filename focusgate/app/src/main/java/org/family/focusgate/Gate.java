@@ -22,6 +22,8 @@ final class Gate {
     static final long MINUTE = 60_000L;
     static final long UPDATE_MS = 30 * MINUTE;
     static final int FREE_TRIES = 5;
+    /** How often the device wakes to report "still alive" to the cloud. */
+    static final long HEARTBEAT_MS = 60 * MINUTE;
 
     private Gate() { }
 
