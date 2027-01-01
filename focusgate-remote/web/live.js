@@ -53,14 +53,12 @@ function showLogin() {
 
 // Make sure this user is a parent of the family (bootstrap the first one).
 async function ensureParent(user) {
-  const m = await getDoc(memberRef(user.uid));
-  if (m.exists()) return;
-  const fam = await getDoc(famRef());
-  if (!fam.exists()) {
-    await setDoc(famRef(), { createdBy: user.uid, createdAt: serverTimestamp() });
-  }
-  // allowed by rules only if this user created the family
-  await setDoc(memberRef(user.uid), { role: "parent", email: user.email || "" });
+  // Do NOT read first: the rules only let a parent read the family/member docs, and
+  // during bootstrap this user is not a parent yet, so a read would be denied.
+  // Writing is idempotent: first run creates (createdBy == uid), later runs update
+  // (allowed because the member doc now makes this user a parent).
+  await setDoc(famRef(), { createdBy: user.uid, createdAt: serverTimestamp() }, { merge: true });
+  await setDoc(memberRef(user.uid), { role: "parent", email: user.email || "" }, { merge: true });
 }
 
 async function firstDeviceId() {
