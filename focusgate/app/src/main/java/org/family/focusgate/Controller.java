@@ -53,6 +53,15 @@ final class Controller {
             "com.android.documentsui", "com.google.android.documentsui",
             "com.android.permissioncontroller", "com.google.android.permissioncontroller");
 
+    /**
+     * Apps that look system-ish but are fine to block, so the parent can choose to
+     * lock them: the Google search/Assistant app and the SIM Toolkit. Removed from
+     * the essential set so they appear as normal, uncheckable-by-default entries.
+     */
+    private static final List<String> NEVER_ESSENTIAL = Arrays.asList(
+            "com.google.android.googlequicksearchbox",
+            "com.android.stk", "com.android.stk2");
+
     /** Always on while the gate is on. */
     private static final String[] BASE = {
             UserManager.DISALLOW_FACTORY_RESET, UserManager.DISALLOW_SAFE_BOOT,
@@ -264,6 +273,7 @@ final class Controller {
         if (web != null) out.add(web.packageName);
         InputMethodManager im = c.getSystemService(InputMethodManager.class);
         if (im != null) for (InputMethodInfo i : im.getEnabledInputMethodList()) out.add(i.getPackageName());
+        out.removeAll(NEVER_ESSENTIAL);
         return out;
     }
 
