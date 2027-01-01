@@ -21,3 +21,7 @@ focusgate/son-screens-preview.png
 
 # Local source archive (redundant copy of the repo)
 focus-gate-source.zip
+
+# Local deploy bundle (copies + archive, not part of the repo)
+fg-deploy/
+fg-deploy.zip
