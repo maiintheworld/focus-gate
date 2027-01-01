@@ -187,7 +187,18 @@ final class Controller {
         schedule();
 
         if (!isOn()) { for (String k : BASE) dpm.clearUserRestriction(admin, k); unblockAll(); return; }
-        for (String k : BASE) dpm.addUserRestriction(admin, k);
+        // During the PIN-opened 30-minute update window, allow installing apps so the
+        // parent can sideload an app update (e.g. to add remote monitoring) without a
+        // computer; device ownership is kept. Everything else stays locked.
+        boolean updateWindow = now < openAllUntil();
+        for (String k : BASE) {
+            if (updateWindow && (k.equals(UserManager.DISALLOW_INSTALL_APPS)
+                    || k.equals(UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES))) {
+                dpm.clearUserRestriction(admin, k);
+            } else {
+                dpm.addUserRestriction(admin, k);
+            }
+        }
 
         Set<String> block = Gate.blockedNow(openableApps(), essentialApps(), allowed(), p,
                 openAllUntil(), now);
