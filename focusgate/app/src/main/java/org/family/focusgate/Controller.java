@@ -195,6 +195,19 @@ final class Controller {
         savePasses(p);
         schedule();
 
+        // Cleanup from an earlier version that HID apps it could not suspend (e.g. Play
+        // Store). Hiding proved unreliable on some phones (the icon would not come back),
+        // so restore any previously hidden app. We now keep every app visible and rely on
+        // DISALLOW_INSTALL_APPS to stop new installs while the gate is on.
+        Set<String> wasHidden = new HashSet<>(prefs.getStringSet("hidden", new HashSet<>()));
+        if (!wasHidden.isEmpty()) {
+            for (String pkg : wasHidden) {
+                try { dpm.setApplicationHidden(admin, pkg, false); }
+                catch (RuntimeException e) { Log.w(TAG, "unhide failed " + pkg, e); }
+            }
+            prefs.edit().remove("hidden").commit();
+        }
+
         if (!isOn()) { for (String k : BASE) dpm.clearUserRestriction(admin, k); unblockAll(); return; }
         // During the PIN-opened 30-minute update window, allow installing apps so the
         // parent can sideload an app update (e.g. to add remote monitoring) without a
@@ -235,42 +248,26 @@ final class Controller {
             }
         }
         suspend(new ArrayList<>(all), false);
-        // Also un-hide anything we had to hide (apps that cannot be suspended, e.g. Play Store).
-        Set<String> hidden = new HashSet<>(prefs.getStringSet("hidden", new HashSet<>()));
-        for (String pkg : hidden) {
-            try { dpm.setApplicationHidden(admin, pkg, false); }
-            catch (RuntimeException e) { Log.w(TAG, "unhide failed " + pkg, e); }
-        }
-        prefs.edit().remove("blocked").remove("hidden").commit();
+        prefs.edit().remove("blocked").commit();
     }
 
     /**
-     * Blocks (on=true) or releases (on=false) the given apps. Preferred way is to
-     * suspend them (they stay visible, show a "paused" dialog). Some core system apps
-     * — notably the Play Store — cannot be suspended; for those we fall back to hiding
-     * the app so it is genuinely blocked. Hidden apps are tracked so they get un-hidden.
+     * Blocks (on=true) or releases (on=false) the given apps by suspending them: they
+     * stay visible and show a "paused" dialog when tapped. A few core system apps (e.g.
+     * the Play Store) cannot be suspended and stay openable; installs from them are still
+     * blocked by DISALLOW_INSTALL_APPS while the gate is on. We do NOT hide apps, because
+     * hiding could not be reliably undone on some phones.
      */
     private void suspend(List<String> pkgs, boolean on) {
         if (pkgs.isEmpty()) return;
-        String[] failed;
         try {
-            failed = dpm.setPackagesSuspended(admin, pkgs.toArray(new String[0]), on);
+            String[] failed = dpm.setPackagesSuspended(admin, pkgs.toArray(new String[0]), on);
+            if (failed != null && failed.length > 0) {
+                Log.w(TAG, "could not change (left visible): " + Arrays.toString(failed));
+            }
         } catch (RuntimeException e) {
             Log.w(TAG, "suspend call failed", e);
-            failed = pkgs.toArray(new String[0]);
         }
-        if (failed == null || failed.length == 0) return;
-        Log.w(TAG, "cannot suspend, hiding instead: " + Arrays.toString(failed));
-        Set<String> hidden = new HashSet<>(prefs.getStringSet("hidden", new HashSet<>()));
-        for (String pkg : failed) {
-            try {
-                dpm.setApplicationHidden(admin, pkg, on);
-                if (on) hidden.add(pkg); else hidden.remove(pkg);
-            } catch (RuntimeException e) {
-                Log.w(TAG, "hide fallback failed " + pkg, e);
-            }
-        }
-        prefs.edit().putStringSet("hidden", hidden).commit();
     }
 
     // ---- the app lists ----
